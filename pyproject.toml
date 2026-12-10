@@ -1,0 +1,11 @@
+[project]
+name = "meta-bpi-r3-tools"
+version = "0.0.0"
+description = "Build tooling for meta-bpi-r3 (kas in a uv-managed venv)"
+requires-python = ">=3.10"
+dependencies = [
+    "kas",
+]
+
+[tool.uv]
+package = false
