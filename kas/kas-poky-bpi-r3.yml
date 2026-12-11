@@ -1,0 +1,74 @@
+# kas configuration for meta-bpi-r3.
+#
+# Yocto release: wrynose (6.0 LTS). See docs/SOURCES.md for why.
+# The combined "poky" repository is no longer updated for new releases, so
+# bitbake, openembedded-core and meta-yocto (which provides the "poky" distro
+# in meta-poky) are checked out separately.
+#
+# Usage (from the repository root):
+#   kas checkout kas/kas-poky-bpi-r3.yml
+#   kas shell    kas/kas-poky-bpi-r3.yml
+
+header:
+  version: 23
+
+# PLACEHOLDER: the real machine (bananapi-r3) and image come in Phase 2.
+machine: qemuarm64
+distro: poky
+target: core-image-minimal
+
+repos:
+  # This layer. No url/path: kas uses the repository containing this file.
+  meta-bpi-r3:
+
+  bitbake:
+    url: https://git.openembedded.org/bitbake
+    branch: "2.18"
+    path: layers/bitbake
+    layers:
+      .: disabled
+
+  openembedded-core:
+    url: https://git.openembedded.org/openembedded-core
+    branch: wrynose
+    path: layers/openembedded-core
+    layers:
+      meta:
+
+  meta-yocto:
+    url: https://git.yoctoproject.org/meta-yocto
+    branch: wrynose
+    path: layers/meta-yocto
+    layers:
+      meta-poky:
+
+  meta-openembedded:
+    url: https://git.openembedded.org/meta-openembedded
+    branch: wrynose
+    path: layers/meta-openembedded
+    layers:
+      meta-oe:
+
+# Download and sstate caches live outside the build directory so they survive
+# a wiped build/. Override with any of these environment variables:
+#   YOCTO_CACHE_DIR  base directory (default: ${KAS_WORK_DIR}/srv/yocto-cache)
+#   DL_DIR           downloads       (default: ${YOCTO_CACHE_DIR}/downloads)
+#   SSTATE_DIR       shared state    (default: ${YOCTO_CACHE_DIR}/sstate-cache)
+#   BB_HASHSERVE_DB_DIR  hash equivalence database (default: ${SSTATE_DIR})
+# kas forwards DL_DIR and SSTATE_DIR itself; YOCTO_CACHE_DIR is listed here so
+# it is forwarded too (null = forward only if set in the environment).
+env:
+  YOCTO_CACHE_DIR: null
+
+local_conf_header:
+  cache-dirs: |
+    # kas does not export KAS_WORK_DIR to bitbake. With the default layout,
+    # TOPDIR is ${KAS_WORK_DIR}/build, so its parent is ${KAS_WORK_DIR}.
+    # srv/ is inside the work dir, so kas-container mounts it too (as /work).
+    # If you move the build dir with KAS_BUILD_DIR, set YOCTO_CACHE_DIR.
+    YOCTO_CACHE_DIR ?= "${@os.path.normpath(os.path.join(d.getVar('TOPDIR'), '..', 'srv', 'yocto-cache'))}"
+    DL_DIR ?= "${YOCTO_CACHE_DIR}/downloads"
+    SSTATE_DIR ?= "${YOCTO_CACHE_DIR}/sstate-cache"
+    # Keep the hash equivalence database with the shared sstate, so sstate
+    # can be reused across build directories (bitbake warns otherwise).
+    BB_HASHSERVE_DB_DIR ?= "${SSTATE_DIR}"

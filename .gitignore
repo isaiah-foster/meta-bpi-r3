@@ -1,2 +1,23 @@
+# Python tooling (uv-managed venv for kas)
 .venv/
 uv.lock
+
+# Yocto / kas build output and caches
+build/
+sstate-cache/
+downloads/
+
+# Local kas conf
+local.yml
+
+# kas shell history
+.kas_shell_history
+
+# Download/sstate cache (kas default YOCTO_CACHE_DIR)
+srv/
+
+# Upstream layers checked out by kas (see kas/kas-poky-bpi-r3.yml)
+layers/
+
+# Reference clones for reading, not building (scripts/fetch-refs.sh)
+refs/
